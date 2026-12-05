@@ -1,0 +1,26 @@
+site_name: bocd_weibull
+site_description: Bayesian online change-point detection with a Weibull hazard
+theme:
+  name: material
+  features:
+    - content.code.copy
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: false
+            show_signature_annotations: true
+markdown_extensions:
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      check_paths: true
+nav:
+  - Home: index.md
+  - Theory: theory.md
+  - Tutorials: tutorials.md
+  - API reference: api.md
+  - Comparison: comparison.md

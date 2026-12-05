@@ -32,6 +32,8 @@ dev = [
     "mkdocs-material",
     "mkdocstrings[python]",
     "mypy",
+    # The last mkdocstrings supporting Python 3.10 predates the 12.2 API change.
+    "pymdown-extensions<12.2; python_version < '3.11'",
     "pytest",
     "pytest-cov",
     "ruff",
@@ -44,7 +46,10 @@ path = "src/bocd_weibull/__init__.py"
 packages = ["src/bocd_weibull"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/LICENSE", "/README.md", "/pyproject.toml"]
+include = [
+    "/docs", "/examples", "/src", "/tests", "/LICENSE",
+    "/README.md", "/mkdocs.yml", "/pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

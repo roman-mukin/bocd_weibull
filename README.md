@@ -1,8 +1,11 @@
 # bocd_weibull
 
-`bocd_weibull` is a Python package under development for Bayesian online
-change-point detection with an age-dependent Weibull hazard. It targets
-reliability engineers and data scientists monitoring sequential measurements.
+`bocd_weibull` provides Bayesian online change-point detection for univariate
+streams. It supports constant and age-dependent Weibull hazards, Gaussian and
+count observations, hazard fitting, and forecasts of the next boundary.
+
+Start with the [quick start](docs/index.md) and the four [tutorials](docs/tutorials.md).
+The [theory](docs/theory.md) describes the model assumptions and recursion.
 
 ## Development setup
 
@@ -16,6 +19,7 @@ uv run pytest -q
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
+uv run mkdocs serve
 ```
 
 ## License
