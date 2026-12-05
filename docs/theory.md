@@ -73,3 +73,13 @@ duration censored at age `c` contributes `S(c)`. Both methods search in log
 parameters. Standard errors use the inverse Hessian of the negative log
 likelihood and the delta method. They are approximate and are available for
 interior, converged fits with well-conditioned curvature.
+
+## Forecasting the next change
+
+For an age `r`, surviving the next `h` steps has probability
+`S(r + h) / S(r)`. The detector mixes this conditional survival over its
+current run-length posterior. The forecast mass at step `h` multiplies
+survival through step `h - 1` by the hazard at age `r + h - 1` before mixing.
+The forecast includes the tail beyond the requested horizon. Under a constant
+hazard it is geometric at every run length. The forecast conditions on the
+supplied hazard parameters. [Agudelo-España et al., §4.1](https://proceedings.mlr.press/v124/agudelo-espana20a.html)
