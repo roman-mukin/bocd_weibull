@@ -35,3 +35,24 @@ from the prior. [Adams and MacKay, Eqs. 10–13](https://arxiv.org/abs/0710.3742
 | `PoissonGamma` | Gamma prior on the Poisson rate, with one unit of exposure per sample | Negative binomial with size `alpha` and success probability `beta / (beta + 1)` |
 
 Both Gamma models use a shape and a rate. [Murphy, Gaussian conjugacy](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf) · [Gelman et al., §2.5](https://sites.stat.columbia.edu/gelman/book/)
+
+## Run-length recursion
+
+The detector starts with all mass at run length zero. At each step it adds
+the latest predictive log density to the previous log posterior for each age.
+It splits each contribution into growth, weighted by `1 - H(r)`, and reset,
+weighted by `H(r)`. The reset contributions combine through `logsumexp`.
+The latest sample belongs to the previous segment even if the segment ends
+immediately afterward. [Adams and MacKay, Eqs. 1–5 and Algorithm 1](https://arxiv.org/abs/0710.3742)
+
+Under a constant hazard, `change_probability` equals the hazard after every
+observation in the exact filter. For alerts, `previous_change_probability`
+updates the probability of a boundary immediately before the current sample
+using that sample's predictive likelihood. The first sample has no alert score
+because its preceding boundary is fixed at initialization.
+
+An inclusive age cap or a per-state probability cutoff can discard
+hypotheses. The retained states are renormalized, and `StepResult` reports the
+mass discarded before renormalization. This measures the effect of that
+step's pruning on its posterior. Approximation error can accumulate across
+steps, including in the accumulated evidence. [Adams and MacKay, §2.4](https://arxiv.org/abs/0710.3742)
