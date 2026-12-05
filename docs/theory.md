@@ -56,3 +56,20 @@ hypotheses. The retained states are renormalized, and `StepResult` reports the
 mass discarded before renormalization. This measures the effect of that
 step's pruning on its posterior. Approximation error can accumulate across
 steps, including in the accumulated evidence. [Adams and MacKay, §2.4](https://arxiv.org/abs/0710.3742)
+
+## Estimating the hazard
+
+`fit_hazard` estimates hazard parameters from an unlabeled series by
+maximizing its exact marginal likelihood with fixed observation-model
+hyperparameters. It integrates each possible segment once and uses a
+log-space recursion over segmentations. The final segment contributes the
+probability of surviving long enough to emit the last sample. Exact fitting
+stores a quadratic table and is intended for moderate training series.
+[Turner, Saatçi and Rasmussen](https://mlg.eng.cam.ac.uk/research/time/index.html) · [Fearnhead, Eqs. 1–3](https://doi.org/10.1007/s11222-006-8450-8)
+
+If durations are observable, `fit_weibull_durations` fits the same discrete
+law directly. A complete duration `d` contributes `S(d-1) - S(d)`, while a
+duration censored at age `c` contributes `S(c)`. Both methods search in log
+parameters. Standard errors use the inverse Hessian of the negative log
+likelihood and the delta method. They are approximate and are available for
+interior, converged fits with well-conditioned curvature.
