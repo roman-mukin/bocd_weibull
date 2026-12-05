@@ -46,9 +46,10 @@ def prob_change_within(detector: BOCPD, horizon: int) -> float:
         return 0.0
     ages = detector._ages
     log_survival = np.zeros(ages.shape, dtype=np.float64)
-    for offset in range(steps):
-        log_survival += detector.hazard.log_survival_step(ages + offset)
-    with np.errstate(divide="ignore"):
+    # A cumulative hazard beyond float64 range gives zero survival mass.
+    with np.errstate(over="ignore", divide="ignore"):
+        for offset in range(steps):
+            log_survival += detector.hazard.log_survival_step(ages + offset)
         log_events = _log_event_probability(np.log(-log_survival))
     return _probability(float(logsumexp(detector._log_posterior + log_events)))
 
@@ -78,12 +79,13 @@ def time_to_next_change(detector: BOCPD, horizon: int) -> ChangeTimeForecast:
     steps = _nonnegative_integer(horizon, "horizon")
     log_pmf = np.empty(steps, dtype=np.float64)
     log_surviving_mass = detector._log_posterior.copy()
-    for offset in range(steps):
-        ages = detector._ages + offset
-        log_pmf[offset] = logsumexp(
-            log_surviving_mass + detector.hazard.log_hazard(ages)
-        )
-        log_surviving_mass += detector.hazard.log_survival_step(ages)
+    with np.errstate(over="ignore"):
+        for offset in range(steps):
+            ages = detector._ages + offset
+            log_pmf[offset] = logsumexp(
+                log_surviving_mass + detector.hazard.log_hazard(ages)
+            )
+            log_surviving_mass += detector.hazard.log_survival_step(ages)
     tail = _probability(float(logsumexp(log_surviving_mass))) if steps else 1.0
     # Bound roundoff in cumulative probabilities from normalized mixtures.
     with np.errstate(under="ignore"):

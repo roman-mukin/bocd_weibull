@@ -79,3 +79,12 @@ def test_forecast_handles_zero_horizon_and_small_probabilities() -> None:
         time_to_next_change(detector, -1)
     with pytest.raises(TypeError, match="horizon"):
         prob_change_within(detector, True)
+
+
+def test_forecast_handles_cumulative_hazard_beyond_float64_range() -> None:
+    detector = BOCPD(GaussianUnknownMean(0, 1, 1), WeibullHazard(1e-308, 1))
+    with np.errstate(over="raise"):
+        forecast = time_to_next_change(detector, 3)
+        assert prob_change_within(detector, 3) == 1.0
+    assert_allclose(forecast.pmf, [1.0, 0.0, 0.0], rtol=0, atol=0)
+    assert forecast.tail_probability == 0.0
