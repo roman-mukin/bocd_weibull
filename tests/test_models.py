@@ -108,6 +108,13 @@ def test_model_validation_and_immutability() -> None:
     assert prior.log_pred(1).size == 1
 
 
+def test_poisson_zero_count_log_mass_stays_negative_at_a_large_gamma_rate() -> None:
+    prior = PoissonGamma(1.5, 1e300)
+    expected = -1.5 * math.log1p(1e-300)
+    assert_allclose(prior.log_pred(0), [expected], rtol=1e-13, atol=0)
+    assert prior.log_pred(0)[0] < 0
+
+
 def test_gaussian_models_with_tiny_variance_and_extreme_residual() -> None:
     prior = GaussianUnknownMean(0.0, 1e-300, 1e-300)
     assert np.isfinite(prior.update(0.0).log_pred(0.0)).all()

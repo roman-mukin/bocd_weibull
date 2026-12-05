@@ -240,12 +240,15 @@ class PoissonGamma(_ConjugateModel):
         """Evaluate the negative-binomial predictive log mass for a count."""
         count = _count(x)
         alpha, log_beta = self._state
-        log_sum = np.logaddexp(np.log(alpha), math.log(count) if count else -math.inf)
+        log_zero_mass: _FloatArray = -alpha * np.logaddexp(0, -log_beta)
+        # The binomial coefficient is exactly one at zero. Evaluating it
+        # through betaln can overwhelm the tiny, negative log mass here.
+        if count == 0.0:
+            return log_zero_mass
+        log_sum = np.logaddexp(np.log(alpha), math.log(count))
         log_coefficient = -betaln(alpha, count + 1) - log_sum
         return np.asarray(
-            log_coefficient
-            - alpha * np.logaddexp(0, -log_beta)
-            - count * np.logaddexp(0, log_beta)
+            log_coefficient + log_zero_mass - count * np.logaddexp(0, log_beta)
         )
 
     def update(self, x: float) -> "PoissonGamma":
