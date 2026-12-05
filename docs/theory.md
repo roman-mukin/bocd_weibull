@@ -20,3 +20,18 @@ The implementation factors the difference between consecutive cumulative
 hazards before evaluating it. It computes each transition directly in log
 space so small probabilities can be represented even when their complements
 round to one. [Mächler, *Accurately Computing log(1 − exp(−|a|))*](https://CRAN.R-project.org/package=Rmpfr/vignettes/log1mexp-note.pdf)
+
+## Observation models
+
+Each hypothesis has its own conjugate posterior. Its predictive distribution
+integrates out the segment parameters. After an observation, each continuing
+run adds that observation to its sufficient statistics. Run length zero starts
+from the prior. [Adams and MacKay, Eqs. 10–13](https://arxiv.org/abs/0710.3742)
+
+| Model | Segment parameters | Predictive distribution |
+| --- | --- | --- |
+| `GaussianUnknownMean` | Gaussian prior on the mean, with known observation variance | Gaussian with variance equal to the sum of posterior mean variance and observation variance |
+| `NormalGamma` | Gamma prior on precision and a conditional Gaussian prior on the mean | Student-t with `2 * alpha` degrees of freedom and squared scale `beta * (kappa + 1) / (alpha * kappa)` |
+| `PoissonGamma` | Gamma prior on the Poisson rate, with one unit of exposure per sample | Negative binomial with size `alpha` and success probability `beta / (beta + 1)` |
+
+Both Gamma models use a shape and a rate. [Murphy, Gaussian conjugacy](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf) · [Gelman et al., §2.5](https://sites.stat.columbia.edu/gelman/book/)
