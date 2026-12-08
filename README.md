@@ -130,16 +130,6 @@ python -m pip install .            # the detector
 python -m pip install ".[plot]"    # with the plotting helpers
 ```
 
-## Development
-
-```sh
-uv sync --all-extras
-uv run pytest -q
-uv run ruff check . && uv run ruff format --check .
-uv run mypy src
-uv run mkdocs serve
-```
-
 ## Citation
 
 The method is described in this paper:
