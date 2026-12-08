@@ -1,6 +1,6 @@
 """Bayesian online change-point detection with an age-dependent Weibull hazard."""
 
-from .detector import BOCPD, StepResult, bocd
+from .detector import BOCD, StepResult
 from .fit import (
     HazardFitResult,
     WeibullDurationFitResult,
@@ -12,7 +12,7 @@ from .hazards import ConstantHazard, Hazard, WeibullHazard
 from .models import GaussianUnknownMean, NormalGamma, ObservationModel, PoissonGamma
 
 __all__ = [
-    "BOCPD",
+    "BOCD",
     "ChangeTimeForecast",
     "ConstantHazard",
     "GaussianUnknownMean",
@@ -25,7 +25,6 @@ __all__ = [
     "WeibullDurationFitResult",
     "WeibullHazard",
     "__version__",
-    "bocd",
     "fit_hazard",
     "fit_weibull_durations",
     "prob_change_within",

@@ -27,16 +27,34 @@ class ObservationModel(Protocol):
         """Return a new state with the prior first and the grown runs after it."""
         ...
 
+    def skip(self) -> "ObservationModel":
+        """Return a new state with the prior first and the runs unchanged after it.
+
+        This advances time over a missing sample: every run ages by one
+        step, but no sufficient statistic changes.
+        """
+        ...
+
     def reset(self) -> "ObservationModel":
         """Return the prior as a single state."""
         ...
 
     def select(self, indices: _Indices) -> "ObservationModel":
-        """Return a new state retaining the supplied positions in order."""
+        """Return a new state retaining the supplied positions in order.
+
+        Positions may repeat. A repeated position duplicates that state.
+        """
         ...
 
 
 class _ConjugateModel:
+    """Shared storage for the conjugate models.
+
+    ``_state`` holds one array per posterior parameter, with one entry per
+    run-length state; entry zero is the prior. The models are frozen
+    dataclasses, so every update returns a copy with a new ``_state``.
+    """
+
     _prior: tuple[float, ...]
     _state: tuple[_FloatArray, ...]
 
@@ -52,6 +70,7 @@ class _ConjugateModel:
         return result
 
     def _grow(self: _Model, *updated: _FloatArray) -> _Model:  # noqa: PYI019
+        """Return a copy whose states are the prior followed by ``updated``."""
         if any(not np.all(np.isfinite(values)) for values in updated):
             raise FloatingPointError(
                 "observation update exceeds the model's numerical range"
@@ -62,6 +81,10 @@ class _ConjugateModel:
                 for prior, values in zip(self._prior, updated, strict=True)
             )
         )
+
+    def skip(self: _Model) -> _Model:  # noqa: PYI019
+        """Return a new model that ages every run without an observation."""
+        return self._grow(*self._state)
 
     def reset(self: _Model) -> _Model:  # noqa: PYI019
         """Return a new model with just the prior state."""
@@ -106,6 +129,8 @@ class GaussianUnknownMean(_ConjugateModel):
 
     def log_pred(self, x: float) -> _FloatArray:
         """Evaluate the Gaussian predictive density in log space."""
+        # The predictive is N(mean, v + n), with v the posterior variance of
+        # the mean and n the observation variance.
         value = _finite(x, "x")
         mean, log_variance = self._state
         log_pred_variance = np.logaddexp(
@@ -122,7 +147,11 @@ class GaussianUnknownMean(_ConjugateModel):
         value = _finite(x, "x")
         mean, log_variance = self._state
         log_noise = math.log(self.observation_variance)
-        # Separate complementary gains to retain the smaller weight.
+        # With v the variance of the mean and n the noise variance, the new
+        # mean is (n * mean + v * x) / (v + n) and the new variance is
+        # v * n / (v + n). The weights v / (v + n) and n / (v + n) come from
+        # the log variances, so extreme variances neither overflow nor round
+        # the smaller weight to zero.
         log_gain = -np.logaddexp(0, log_noise - log_variance)
         log_old_weight = -np.logaddexp(0, log_variance - log_noise)
         return self._grow(
@@ -191,6 +220,9 @@ class NormalGamma(_ConjugateModel):
         """Advance each Normal-Gamma posterior and prepend the prior."""
         value = _finite(x, "x")
         mean, kappa, alpha, log_beta = self._state
+        # kappa' = kappa + 1, alpha' = alpha + 1/2,
+        # mean' = (kappa * mean + x) / kappa', and
+        # beta' = beta + kappa * (x - mean)**2 / (2 * kappa'), with beta in logs.
         next_kappa = kappa + 1
         log_increment = (
             2 * _log_abs_difference(value, mean)
@@ -255,6 +287,7 @@ class PoissonGamma(_ConjugateModel):
         """Advance each Gamma posterior and prepend the prior."""
         count = _count(x)
         alpha, log_beta = self._state
+        # alpha' = alpha + x and beta' = beta + 1, with beta in logs.
         return self._grow(alpha + count, np.logaddexp(log_beta, 0))
 
 

@@ -91,6 +91,25 @@ def test_continuous_predictives_integrate_to_one(model: ObservationModel) -> Non
         assert_allclose(integral, 1.0, rtol=0, atol=1e-9)
 
 
+@pytest.mark.parametrize(
+    "model",
+    [
+        GaussianUnknownMean(0.0, 1.0, 2.0),
+        NormalGamma(1.0, 0.5, 0.8, 4.0),
+        PoissonGamma(1.5, 2.3),
+    ],
+)
+def test_skip_ages_runs_without_changing_their_statistics(
+    model: ObservationModel,
+) -> None:
+    grown = model.update(2).update(1)
+    skipped = grown.skip()
+    expected = np.concatenate((model.log_pred(3), grown.log_pred(3)))
+    assert_allclose(skipped.log_pred(3), expected, rtol=0, atol=0)
+    duplicated = model.select(np.zeros(3, dtype=np.intp))
+    assert_allclose(duplicated.log_pred(3), np.repeat(model.log_pred(3), 3))
+
+
 def test_model_validation_and_immutability() -> None:
     with pytest.raises(ValueError, match="variance"):
         GaussianUnknownMean(0, 1, 0)
