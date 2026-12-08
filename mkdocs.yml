@@ -1,5 +1,8 @@
 site_name: bocd_weibull
 site_description: Bayesian online change-point detection with a Weibull hazard
+site_url: https://roman-mukin.github.io/bocd_weibull/
+repo_url: https://github.com/roman-mukin/bocd_weibull
+repo_name: bocd_weibull
 theme:
   name: material
   features:

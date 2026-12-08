@@ -11,6 +11,13 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Roman Mukin" }]
+keywords = [
+    "change-point detection",
+    "Bayesian online change-point detection",
+    "Weibull",
+    "reliability",
+    "prognostics",
+]
 dependencies = ["numpy", "scipy"]
 classifiers = [
     "Intended Audience :: Science/Research",
@@ -25,6 +32,11 @@ classifiers = [
 
 [project.optional-dependencies]
 plot = ["matplotlib"]
+
+[project.urls]
+Source = "https://github.com/roman-mukin/bocd_weibull"
+Documentation = "https://roman-mukin.github.io/bocd_weibull/"
+Issues = "https://github.com/roman-mukin/bocd_weibull/issues"
 
 [dependency-groups]
 dev = [
@@ -47,9 +59,12 @@ packages = ["src/bocd_weibull"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/docs", "/examples", "/src", "/tests", "/LICENSE",
+    "/docs", "/examples", "/src", "/tests", "/CITATION.cff", "/LICENSE",
     "/README.md", "/mkdocs.yml", "/pyproject.toml",
 ]
+# Generated demo media; regenerate them with examples/demo_animation.py,
+# examples/run_length_animation.py and examples/moving_average_animation.py.
+exclude = ["/docs/assets"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

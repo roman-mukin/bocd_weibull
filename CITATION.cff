@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the paper below and the software
+  itself.
+title: "bocd_weibull: Bayesian online change-point detection with a Weibull hazard"
+type: software
+authors:
+  - family-names: Mukin
+    given-names: Roman
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/roman-mukin/bocd_weibull"
+keywords:
+  - change-point detection
+  - Bayesian online change-point detection
+  - Weibull hazard
+  - prognostics and health management
+preferred-citation:
+  type: article
+  title: >-
+    Bayesian Online Changepoint Detection Algorithm for Degradation
+    Monitoring and Prognostics of Electrical Devices
+  authors:
+    - family-names: Mukin
+      given-names: R.
+    - family-names: Hencken
+      given-names: K.
+    - family-names: Cilibrasi
+      given-names: M.
+  journal: PHM Society European Conference
+  volume: 9
+  issue: 1
+  start: 1
+  end: 10
+  year: 2026
+  doi: 10.36001/phme.2026.v9i1.4973
