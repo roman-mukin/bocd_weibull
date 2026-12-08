@@ -2,11 +2,9 @@
 
 ## Online detection
 
-::: bocd_weibull.detector.BOCPD
+::: bocd_weibull.detector.BOCD
 
 ::: bocd_weibull.detector.StepResult
-
-`bocd` aliases `BOCPD`.
 
 ## Hazards
 
