@@ -12,10 +12,7 @@ lifetime model gives degradation a higher probability than a constant
 hazard with the same mean onset age. Every detector reads the same signal,
 standardized with the first ``BASELINE`` samples, and uses a threshold that
 gives it a 5% probability of an alarm before the onset when the onset age
-follows the lifetime model. The thresholds, and the delays shown for 200
-devices with the same onset age, come from ``benchmarks/onset/lifetime.py``.
-The seed gives the first device on which every detector's delay lies within
-the interquartile range of that study.
+follows the lifetime model.
 
 Without options the script prints each detector's alarm. ``--png`` saves a
 figure of the device's whole life and ``--gif`` an animation. Both need the
@@ -52,15 +49,6 @@ THRESHOLDS = {
 }
 # --8<-- [end:settings]
 
-# Delay from the onset to the alarm over 200 simulated devices with the same
-# onset age and drift, as (lower quartile, median, upper quartile), from the
-# fixed onset ages in benchmarks/onset/results/lifetime.md.
-STUDY_DELAYS = {
-    "3σ rule": (286, 361, 431),
-    "CUSUM": (116, 146, 171),
-    "BOCD, constant hazard": (112, 126, 143),
-    "BOCD, Weibull hazard": (91, 110, 128),
-}
 
 # Light-mode chart tokens. The detector colours are slots 1-4 of the
 # reference palette, validated for colour vision deficiency; the marker
@@ -246,8 +234,7 @@ class Panels:
         self._signal(fig.add_subplot(slots[0, 0]))
         self._probability(fig.add_subplot(slots[1, 0], sharex=self.signal_ax))
         self._lanes(fig.add_subplot(slots[2, 0]))
-        self._prior(fig.add_subplot(slots[0:2, 1]))
-        self._study(fig.add_subplot(slots[2, 1]))
+        self._prior(fig.add_subplot(slots[:, 1]))
 
     def _signal(self, ax: Any) -> None:
         demo = self.demo
@@ -393,9 +380,9 @@ class Panels:
         ax.plot(ages, self.constant, color=STYLE["BOCD, constant hazard"][0], lw=2)
         # The Weibull curve is the lifetime model; point at it from open space.
         ax.annotate(
-            f"Weibull lifetime model\n(scale {SCALE:g}, shape {SHAPE:g})",
+            "Weibull\nlifetime model",
             xy=(1550, 1 - math.exp(-((1550 / SCALE) ** SHAPE))),
-            xytext=(2560, 0.12),
+            xytext=(2560, 0.3),
             ha="right",
             fontsize=8,
             color=INK,
@@ -434,25 +421,6 @@ class Panels:
         ax.set_xlim(0, demo.size - 1)
         ax.set_ylim(0, 1.04)
         ax.set_xlabel("Device age (samples)")
-
-    def _study(self, ax: Any) -> None:
-        self.study_ax = ax
-        _grid(ax, "x")
-        ax.set_title(f"Median delay over 200 devices, onset at age {ONSET}")
-        names = list(STUDY_DELAYS)
-        for i, name in enumerate(names):
-            y = len(names) - i
-            low, median, high = STUDY_DELAYS[name]
-            colour, marker = STYLE[name]
-            ax.plot([low, high], [y, y], color=colour, linewidth=2)
-            ax.plot(median, y, marker, color=colour, markersize=8)
-            ax.text(high + 12, y, f"{median}", va="center", fontsize=8, color=INK)
-        # The rows line up with the alarm lanes on the left, in the same order.
-        ax.set_yticks([])
-        ax.spines["left"].set_visible(False)
-        ax.set_ylim(0.4, len(names) + 0.6)
-        ax.set_xlim(0, 480)
-        ax.set_xlabel("Samples from onset to alarm (median and IQR)")
 
     def show(self, t: int) -> None:
         """Draw everything the detectors know after the sample at age ``t``."""

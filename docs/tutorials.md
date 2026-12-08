@@ -22,7 +22,7 @@ drawn from the lifetime model.
 ![A reliable device that degrades late in life, followed by four
 detectors](assets/bocd_demo.gif)
 
-Read the panels from top left:
+The left column, from the top:
 
 - **Health indicator.** The grey line is the signal and the black line its
   true mean. The shaded ages appear enlarged in the alarm panel.
@@ -30,18 +30,15 @@ Read the panels from top left:
   change after the first 100 samples, with each hazard, against its
   threshold. Before about age 1000 the Weibull hazard keeps the probability
   lower, because the lifetime model says degradation is unlikely then.
-- **Prior.** The probability that degradation has started by each age under
-  the lifetime model, and under a constant hazard with the same mean onset
-  age. The dots follow the device's age. The lifetime model's curve
-  overtakes the other at about age 1860, and at the onset it reads 0.78
-  against 0.71.
 - **Alarms.** Each detector's alarm (filled) and the onset it reports
   (open), with the delay after the true onset. The band is BOCD's 90%
   interval for the onset.
-- **Median delay over 200 simulated devices.** The same comparison repeated
-  by `benchmarks/onset/lifetime.py` on devices with the same onset age, with
-  the interquartile range. The device in the animation is the first seed on
-  which every detector's delay falls within that range.
+
+On the right, the **prior**: the probability that degradation has started by
+each age under the lifetime model, and under a constant hazard with the same
+mean onset age. The dots follow the device's age. The lifetime model's curve
+overtakes the other at about age 1860, and at the onset it reads 0.78
+against 0.71.
 
 The figure saved with `--png` shows the device's whole life:
 
@@ -49,8 +46,8 @@ The figure saved with `--png` shows the device's whole life:
 
 The settings and the detectors are below. The rest of
 `examples/demo_animation.py` draws the figures. The
-[theory](theory.md#a-lifetime-model-for-a-reliable-device) discusses the
-results and the cost of a wrong lifetime model.
+[theory](theory.md#a-lifetime-model-for-a-reliable-device) explains why the
+lifetime model helps and what a wrong one costs.
 
 ```python
 --8<-- "examples/demo_animation.py:settings"

@@ -331,31 +331,23 @@ the change time, as in Shiryaev (1963). (Shiryaev, *On Optimum Methods in
 Quickest Detection Problems*, Theory of Probability and Its Applications 8,
 1963.)
 
-`benchmarks/onset/lifetime.py` tests this on simulated devices whose onset
-age follows a Weibull law with scale 1800 and shape 4, after which the mean
-drifts by 0.005 noise standard deviations per sample. Every detector has a
-threshold that gives a 5% probability of a false alarm before the onset.
-With the Weibull hazard, BOCD's median delay was 118 samples, against 126
-with a constant hazard, 135 and 140 for two CUSUM tunings, and 354 for the 3σ
-rule. The gain comes from when the false alarms happen. With the Weibull
-hazard a healthy device had a 0.5% chance of a false alarm before age 1000,
-against 2.7–3.6% for the other detectors, and the false alarms that did occur
-came at a median age of 1337 rather than 480–961. That leaves the
-detector more sensitive at the ages where degradation usually starts. For an
-onset at age 2000, after the lifetime model's prior has overtaken the
-constant hazard's, the median delay was 110 samples against 126.
+The gain comes from when the false alarms happen. While the device is young
+the prior keeps the probability of a change low, so a healthy device rarely
+raises a false alarm early in life. For the same overall false-alarm risk,
+the detector can then be more sensitive at the ages where degradation
+usually starts. The
+[tutorial](tutorials.md#detect-late-degradation-with-a-lifetime-model)
+follows one device that starts to degrade at age 2000, after the lifetime
+model's prior has overtaken the constant hazard's.
 
-A wrong lifetime model costs delay. Degradation that started at age 500, which
-the model gives a 0.6% chance, took 146 samples to detect with the Weibull
-hazard and 131 with a constant hazard. A device that stays healthy long past
-its expected life collects more false alarms, because the prior keeps rising.
-The lifetime model should describe the onset of degradation, not failure. In
-the C-MAPSS benchmark, a hazard fitted to failure ages made the detector
-slower by 2 cycles, because it gave little prior probability to the early
-ages at which those engines start to degrade. `fit_weibull_durations` fits the model to observed
-onset ages, with the ages of devices that are still healthy as censored
-durations.
-See the [tutorial](tutorials.md#detect-late-degradation-with-a-lifetime-model).
+A wrong lifetime model costs delay. An onset much earlier than the model
+expects is detected later than with a constant hazard, and a device that
+stays healthy long past its expected life collects more false alarms,
+because the prior keeps rising. The lifetime model should describe the onset
+of degradation, not failure. A model fitted to failure ages gives too little
+prior probability to the early ages at which degradation starts.
+`fit_weibull_durations` fits the model to observed onset ages, with the ages
+of devices that are still healthy as censored durations.
 
 ## Missing samples
 

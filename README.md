@@ -43,9 +43,9 @@ computes both.
 ## Degradation onset
 
 ![One simulated device that starts to degrade late in life: its health
-indicator, BOCD's probability that degradation has started, the prior
-probability of degradation by each age, each detector's alarm, and the
-median delays over 200 simulated devices](docs/assets/bocd_demo.gif)
+indicator, BOCD's probability that degradation has started, each detector's
+alarm, and the prior probability of degradation by each
+age](docs/assets/bocd_demo.gif)
 
 The simulated device starts to degrade at age 2000, after which its mean
 drifts by 0.005 noise sd per sample. Its lifetime model, a Weibull law with
@@ -54,21 +54,7 @@ by age 2000. A constant hazard with the same mean onset age gives 71%. Each
 detector's threshold gives it a 5% chance of a false alarm before an onset
 drawn from the lifetime model. On this device BOCD with the Weibull hazard
 alarmed 95 samples after the onset, and the other detectors needed 135 to
-385. The device is the first seed on which every detector's delay falls
-within its interquartile range in the study below.
-
-Median delay in samples at the same 5% risk, from
-[`benchmarks/onset/lifetime.py`](benchmarks/onset/lifetime.py):
-
-| Onset age | BOCD, Weibull hazard | BOCD, constant hazard | CUSUM | 3σ rule |
-|---|---|---|---|---|
-| Drawn from the lifetime model | **118** | 126 | 140 | 354 |
-| 2000 | **110** | 126 | 146 | 361 |
-| 500, which the model gives 0.6% | 146 | **131** | 142 | 357 |
-
-Without this calibration, BOCD's documented threshold of 0.99 raised a false
-alarm before the onset on 1% of the devices. The textbook thresholds of the
-3σ rule (3 sd) and CUSUM (*h* = 5) raised one on 73–81%.
+385.
 
 To use a lifetime model, put the Weibull hazard on the device clock:
 
@@ -103,28 +89,24 @@ age of the device instead of the time since the last change, and
 `device_age` sets the age at the first sample if monitoring starts on a used
 device.
 
-The gain comes from when the false alarms happen. Before age 1000 a healthy
-device had a 0.5% chance of a false alarm with the Weibull hazard and
-2.7–3.6% with the other detectors, so the Weibull detector can be more
-sensitive at the ages when most onsets occur. Devices that do not follow the
-model pay for it. An early onset is found later (last row of the table), and
-a device that outlives its model collects more false alarms: 17.6% before
-age 2500, against 6.8–7.7%. The model should describe when degradation
-starts, not when the device fails. `fit_weibull_durations` fits it to the
-onset ages of a fleet, with devices that are still healthy as censored data.
+The gain comes from when the false alarms happen. While the device is young,
+the lifetime model keeps the prior probability of a change low, so a healthy
+device rarely raises a false alarm early in life. For the same overall
+false-alarm risk, the detector can then be more sensitive at the ages when
+most onsets occur. Devices that do not follow the model pay for it. An early
+onset is found later, and a device that outlives its model collects more
+false alarms. The model should describe when degradation starts, not when
+the device fails. `fit_weibull_durations` fits it to the onset ages of a
+fleet, with devices that are still healthy as censored data.
 
 ### Limits
 
-- In a study of linear drifts, a CUSUM tuned to a half-sd shift came within
-  4–13% of BOCD, but that tuning needs the drift rate in advance.
-- On NASA's C-MAPSS turbofan data, whose degradation accelerates, a CUSUM
-  tuned to a one-sd shift alarmed first on 82 of 100 engines.
-- On real bearing vibration, run-in, restarts and spikes triggered every
-  detector.
 - BOCD dates a step accurately but dates a slow drift late, about halfway
-  between the onset and the alarm.
-
-The [benchmark](benchmarks/onset/README.md) has the details.
+  between the onset and the alarm. See
+  [gradual degradation](docs/theory.md#gradual-degradation).
+- The observation models assume independent samples with a constant level
+  within each segment. Outliers and autocorrelated noise look like short new
+  segments, so calibrate thresholds on recorded healthy data.
 
 ## Documentation
 
@@ -132,7 +114,6 @@ The [benchmark](benchmarks/onset/README.md) has the details.
 - [Tutorials](docs/tutorials.md)
 - [Theory](docs/theory.md)
 - [Comparison with other Python packages](docs/comparison.md)
-- [Benchmarks on public run-to-failure data and simulations](benchmarks/onset/README.md)
 
 ## Installation
 
